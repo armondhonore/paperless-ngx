@@ -1,0 +1,48 @@
+application:
+  name: paperless-ngx
+  pods:
+  - name: app
+    image: ghcr.io/paperless-ngx/paperless-ngx:latest
+    path: /
+    servicePorts:
+    - 8000
+    vars:
+      PAPERLESS_URL: "https://relaxed-weasel-paperless-ngx.cloud.nexlayer.ai"
+      PAPERLESS_SECRET_KEY: "j0k1l2m3n4o5j0k1l2m3n4o5j0k1l2m3n4o5j0k1l2m3n4o5j0k1l2m3n4o5j0k1"
+      PAPERLESS_REDIS: redis://redis.pod:6379
+      PAPERLESS_DBHOST: postgres.pod
+      PAPERLESS_DBUSER: paperless
+      PAPERLESS_DBPASS: paperless
+      PAPERLESS_DBNAME: paperless
+      PAPERLESS_ADMIN_USER: admin
+      PAPERLESS_ADMIN_PASSWORD: Admin1234!
+      PAPERLESS_ADMIN_MAIL: admin@example.com
+    volumes:
+    - name: paperless-data
+      mountPath: /usr/src/paperless/data
+      size: 10Gi
+    - name: paperless-media
+      mountPath: /usr/src/paperless/media
+      size: 20Gi
+    - name: paperless-export
+      mountPath: /usr/src/paperless/export
+      size: 5Gi
+    - name: paperless-consume
+      mountPath: /usr/src/paperless/consume
+      size: 5Gi
+  - name: redis
+    image: redis:7-alpine
+    servicePorts:
+    - 6379
+  - name: postgres
+    image: postgres:16-alpine
+    servicePorts:
+    - 5432
+    vars:
+      POSTGRES_DB: paperless
+      POSTGRES_USER: paperless
+      POSTGRES_PASSWORD: paperless
+    volumes:
+    - name: paperless-db
+      mountPath: /var/lib/postgresql/data
+      size: 5Gi
